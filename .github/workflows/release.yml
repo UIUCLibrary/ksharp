@@ -1,0 +1,65 @@
+name: Release
+
+# A tag such as v1.2 publishes KSharp-v1.2.tar.gz on a GitHub release. The
+# tarball is one top-level KSharp/ directory, which is the name Omeka S keys
+# the theme on, and is what ansible-nix pins by url and sha256.
+on:
+  push:
+    tags:
+      # This theme's config/theme.ini says "1.2", so tags follow that shape.
+      # Widen to v*.*.* after the theme moves to three segments.
+      - 'v*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build tarball
+        run: tools/package.sh "$GITHUB_REF_NAME" dist
+
+      - name: Check the tarball's shape
+        run: |
+          set -eu
+          file="dist/KSharp-$GITHUB_REF_NAME.tar.gz"
+          top=$(tar -tzf "$file" | cut -d/ -f1 | sort -u)
+          if [ "$top" != "KSharp" ]; then
+            echo "tarball must hold exactly one KSharp/ directory, got: $top" >&2
+            exit 1
+          fi
+          if ! tar -tzf "$file" | grep -qx 'KSharp/config/theme.ini'; then
+            echo "tarball has no KSharp/config/theme.ini" >&2
+            exit 1
+          fi
+          if ! tar -tzf "$file" | grep -qx 'KSharp/asset/css/style.css'; then
+            echo "tarball has no compiled CSS; the theme needs asset/css/style.css" >&2
+            exit 1
+          fi
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          file="dist/KSharp-$GITHUB_REF_NAME.tar.gz"
+          sha=$(cut -d' ' -f1 "$file.sha256")
+          notes=$(cat <<NOTES
+          Omeka S theme, install into themes/KSharp.
+
+          - Release: $GITHUB_REF_NAME
+          - Tarball: KSharp-$GITHUB_REF_NAME.tar.gz
+          - sha256: $sha
+          NOTES
+          )
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --verify-tag \
+              --title "$GITHUB_REF_NAME" --notes "$notes"
+          fi
