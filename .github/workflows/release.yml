@@ -1,14 +1,12 @@
 name: Release
 
-# A tag such as v1.2 publishes KSharp-v1.2.tar.gz on a GitHub release. The
+# A tag such as v1.2.0 publishes KSharp-v1.2.0.tar.gz on a GitHub release. The
 # tarball is one top-level KSharp/ directory, which is the name Omeka S keys
 # the theme on, and is what ansible-nix pins by url and sha256.
 on:
   push:
     tags:
-      # This theme's config/theme.ini says "1.2", so tags follow that shape.
-      # Widen to v*.*.* after the theme moves to three segments.
-      - 'v*.*'
+      - 'v*.*.*'
 
 permissions:
   contents: write

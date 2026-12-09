@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build a release tarball from a tag: tools/package.sh v1.2 [output-dir]
+# Build a release tarball from a tag: tools/package.sh v1.2.0 [output-dir]
 #
 # Produces KSharp-<tag>.tar.gz and its .sha256. The tarball holds a single
 # top-level KSharp/ directory, which is the theme's identity: Omeka S keys a
@@ -14,11 +14,9 @@ tag=${1:?usage: tools/package.sh <tag> [output-dir]}
 outdir=${2:-dist}
 theme=KSharp
 
-# The tag must match config/theme.ini exactly, so the tag carries whatever
-# segments the theme uses: this theme is at "1.2", hence v1.2.
 case "$tag" in
-    v[0-9]*.[0-9]*) ;;
-    *) echo "error: tag must look like v1.2, got '$tag'" >&2; exit 1 ;;
+    v[0-9]*.[0-9]*.[0-9]*) ;;
+    *) echo "error: tag must look like v1.2.0, got '$tag'" >&2; exit 1 ;;
 esac
 
 cd "$(git rev-parse --show-toplevel)"
