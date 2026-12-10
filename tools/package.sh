@@ -1,10 +1,14 @@
 #!/bin/sh
 # Build a release tarball from a tag: tools/package.sh v1.2.0 [output-dir]
 #
-# Produces KSharp-<tag>.tar.gz and its .sha256. The tarball holds a single
-# top-level KSharp/ directory, which is the theme's identity: Omeka S keys a
-# theme on its directory name, and it must match the namespace in the theme's
-# PHP. tests and tooling are left out through .gitattributes.
+# Produces ksharp-<tag>.tar.gz and its .sha256. The tarball holds a single
+# top-level ksharp/ directory, which is the theme's identity: Omeka S keys a
+# theme on its directory name (application/src/Service/ThemeManagerFactory.php
+# calls registerTheme($dir->getBasename())), and the directory must match what
+# already exists on the hosts. Every live install is a git clone of this
+# repository, so it is lowercase, and sites record it as "ksharp" in
+# site.theme. A KSharp/ prefix would register a second, unused theme.
+# Tests and tooling are left out through .gitattributes.
 #
 # The compiled CSS in asset/css is committed, so this needs no Node or Sass
 # step: git archive from the tagged commit is the whole build.
@@ -12,7 +16,7 @@ set -eu
 
 tag=${1:?usage: tools/package.sh <tag> [output-dir]}
 outdir=${2:-dist}
-theme=KSharp
+theme=ksharp
 
 case "$tag" in
     v[0-9]*.[0-9]*.[0-9]*) ;;
